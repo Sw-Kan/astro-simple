@@ -24,9 +24,9 @@ button,summary { cursor:pointer; }
 a:hover,button:hover,[aria-current],.accent { color:var(--accent); }
 .muted { color:var(--muted); }
 .shell {
-  --shell-width:min(94%,clamp(1264px,80%,1536px));
+  --shell-width:min(94%,1536px);
   width:var(--shell-width); margin-inline:auto;
-  --sidebar:clamp(244px,15.5vw,298px);
+  --sidebar:224px;
   --gutter:clamp(22px,2.7vw,48px);
 }
 .columns { flex:1; display:grid; grid-template-columns:var(--sidebar) minmax(0,1fr) var(--sidebar); padding:clamp(24px,3.5vh,40px) 0 40px; }
