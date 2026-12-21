@@ -24,7 +24,8 @@ button,summary { cursor:pointer; }
 a:hover,button:hover,[aria-current],.accent { color:var(--accent); }
 .muted { color:var(--muted); }
 .shell {
-  width:min(94%,clamp(1264px,80%,1536px)); margin-inline:auto;
+  --shell-width:min(94%,clamp(1264px,80%,1536px));
+  width:var(--shell-width); margin-inline:auto;
   --sidebar:clamp(244px,15.5vw,298px);
   --gutter:clamp(22px,2.7vw,48px);
 }
@@ -47,6 +48,7 @@ aside h2 svg { width:19px; height:19px; color:var(--accent); }
 .page-heading span { color:var(--muted); font-size:14px; flex-shrink:0; }
 footer { border-top:1px solid var(--line); text-align:center; padding:28px 0 38px; }
 @media(min-width:1121px) {
+  .columns, .banner > .shell { width:calc(var(--shell-width) + 10px); }
   .right:has(.toc) { align-self:start; }
   .columns main { border-inline:1px solid var(--line); }
 }
