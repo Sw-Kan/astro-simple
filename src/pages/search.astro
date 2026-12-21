@@ -1,12 +1,12 @@
 ---
 import { Search, X } from '@lucide/astro';
-import Layout from '../layouts/Layout.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
 import { categoryUrl, getPosts, postUrl } from '../lib/blog';
 import { searchText } from '../lib/plaintext';
 const posts = await getPosts();
 ---
 
-<Layout title="搜索结果" tocTitle="匹配位置">
+<BaseLayout title="搜索结果" tocTitle="匹配位置">
   <div class="page-heading">
     <h1>搜索结果</h1>
     <span aria-live="polite" id="count"></span>
@@ -49,7 +49,7 @@ const posts = await getPosts();
       </article>
     ))}
   </div>
-</Layout>
+</BaseLayout>
 <script>
   import { search } from '../lib/search';
   const input = document.querySelector<HTMLInputElement>('main input')!;

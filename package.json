@@ -23,12 +23,19 @@
     "astro": "^7.5.2",
     "hast-util-from-html": "^2.1.0",
     "hast-util-to-text": "^4.0.5",
+    "katex": "^0.16.47",
+    "rehype-katex": "^7.0.1",
+    "remark-directive": "^4.0.0",
+    "remark-math-extended": "^6.1.1",
     "remark-reading-time": "^2.1.0",
-    "tailwindcss": "^4.3.5"
+    "tailwindcss": "^4.3.5",
+    "unist-util-visit": "^5.2.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@tailwindcss/typography": "^0.5.20",
+    "@types/mdast": "^4.0.4",
+    "mdast-util-to-hast": "^13.2.2",
     "prettier": "^3.10.3",
     "prettier-plugin-astro": "^1.1.2",
     "typescript": "^6.0.3"

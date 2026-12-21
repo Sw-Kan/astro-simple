@@ -1,0 +1,9 @@
+---
+import PostList from '../components/PostList.astro';
+import { getPosts } from '../lib/blog';
+import { postPages } from '../lib/posts';
+
+const [firstPage] = postPages(await getPosts());
+---
+
+<PostList {...firstPage} />

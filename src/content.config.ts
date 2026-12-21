@@ -1,6 +1,6 @@
 import { defineCollection } from 'astro:content';
-import { file, glob } from 'astro/loaders';
-import { aboutSchema, noteSchema, postSchema } from './lib/schema';
+import { glob } from 'astro/loaders';
+import { aboutSchema, postSchema } from './lib/schema';
 
 export const collections = {
   blog: defineCollection({
@@ -10,10 +10,6 @@ export const collections = {
         cover: image().optional(),
         banner: image().optional(),
       }),
-  }),
-  notes: defineCollection({
-    loader: file('src/content/notes.json'),
-    schema: noteSchema,
   }),
   about: defineCollection({
     loader: glob({ base: './src/content/about', pattern: '*.md' }),

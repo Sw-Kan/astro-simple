@@ -1,0 +1,184 @@
+---
+import { CalendarDays, ChevronLeft, ChevronRight, FolderOpen, Hash } from '@lucide/astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { categoryUrl, postUrl, tagUrl, type Post } from '../lib/blog';
+import { pageNumbers, pagePath } from '../lib/posts';
+
+interface Props {
+  posts: Post[];
+  category?: string;
+  tag?: string;
+  page: number;
+  last: number;
+  total: number;
+  related?: string[];
+}
+const { posts, category, tag, page, last, total, related = [] } = Astro.props;
+const title = category ?? tag ?? '最新文章';
+const base = category ? categoryUrl(category) : tag ? tagUrl(tag) : '/';
+const url = (n: number) => (n === 1 ? base : base + pagePath(n) + '/');
+const home = !category && !tag;
+const toc = related.length
+  ? related.map((t) => ({ label: t, href: tagUrl(t) }))
+  : [
+      ...(home ? [{ label: title, href: '#latest' }] : []),
+      ...posts.map((p, i) => ({ label: p.data.title, href: '#post-' + i, nested: home })),
+    ];
+---
+
+<BaseLayout
+  title={title}
+  category={category}
+  tag={tag}
+  toc={toc}
+  tocTitle={home ? '本页目录' : related.length ? '相关标签' : '本页文章'}
+>
+  <div class="page-heading" id="latest">
+    <h1>
+      {category && <FolderOpen size={22} />}
+      {tag && <Hash size={22} />}
+      {title}
+    </h1>
+    <span>{home ? `共 ${total} 篇` : `${category ? '分类' : '标签'} · ${total} 篇文章`}</span>
+  </div>
+  {posts.map((post, i) => {
+    const { title, cover, date, tags, summary } = post.data;
+    return (
+      <article id={'post-' + i}>
+        <div class="min-w-0">
+          <h2>
+            <a href={postUrl(post)}>{title}</a>
+          </h2>
+          <div class="meta flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+            <time datetime={date} class="flex items-center gap-2">
+              <CalendarDays size={16} />
+              {date}
+            </time>
+            ·
+            {tags.map((t) => (
+              <a class="accent font-medium hover:underline" href={tagUrl(t)}>
+                # {t}
+              </a>
+            ))}
+          </div>
+          <p class="line-clamp-2">{summary}</p>
+        </div>
+        {cover && (
+          <a class="cover" href={postUrl(post)} aria-label={title}>
+            <img src={cover.src} alt="" width="202" height="122" />
+          </a>
+        )}
+      </article>
+    );
+  })}
+  {last > 1 ? (
+    <nav aria-label="文章分页">
+      {page > 1 && (
+        <a href={url(page - 1)} aria-label="上一页">
+          <ChevronLeft size={19} />
+        </a>
+      )}
+      {pageNumbers(page, last).map((n) =>
+        n === '…' ? (
+          <span aria-hidden="true">{n}</span>
+        ) : (
+          <a href={url(n)} aria-current={page === n ? 'page' : undefined}>
+            {n}
+          </a>
+        ),
+      )}
+      {page < last && (
+        <a href={url(page + 1)} aria-label="下一页">
+          <ChevronRight size={19} />
+        </a>
+      )}
+    </nav>
+  ) : (
+    <p class="muted mt-9 text-center text-sm">{total ? `已显示全部 ${total} 篇文章` : '暂无文章'}</p>
+  )}
+</BaseLayout>
+<style>
+  article {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: clamp(14px, 4vh - 18px, 24px) 0;
+    border-bottom: 1px solid var(--line);
+  }
+  article div:first-child {
+    align-self: start;
+  }
+  h2 {
+    color: var(--ink);
+    font-size: 22px;
+    line-height: 31px;
+    font-weight: 700;
+    margin: 2px 0 13px;
+  }
+  .meta {
+    color: var(--muted);
+  }
+  p {
+    font-size: 15px;
+    line-height: 26px;
+    margin-top: 13px;
+    max-width: clamp(36em, 33vw, 42em);
+  }
+  .cover {
+    width: min(29%, 220px);
+    flex: none;
+  }
+  .cover img {
+    width: 100%;
+    aspect-ratio: 202/122;
+    object-fit: cover;
+    border-radius: 10px;
+  }
+  article:has(.cover) p {
+    max-width: clamp(25em, 24vw, 30em);
+  }
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(3px, 2vw, 12px);
+    margin-top: 35px;
+  }
+  nav a {
+    display: grid;
+    place-items: center;
+    height: 36px;
+    min-width: 28px;
+    width: 36px;
+    font-size: 15px;
+    font-weight: 600;
+    border-radius: 8px;
+  }
+  nav a:hover {
+    background: var(--chip);
+  }
+  nav a[aria-current] {
+    background: var(--accent);
+    color: var(--bg);
+  }
+  @media (max-width: 600px) {
+    article {
+      display: block;
+    }
+    h2 {
+      font-size: 20px;
+    }
+    .cover {
+      display: block;
+      margin-top: 16px;
+      width: 100%;
+    }
+    .cover img {
+      max-height: 190px;
+    }
+    .meta {
+      column-gap: 10px;
+    }
+  }
+</style>

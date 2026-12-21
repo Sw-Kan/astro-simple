@@ -1,15 +1,15 @@
 ---
-import { getCollection } from 'astro:content';
 import { ChevronRight } from '@lucide/astro';
-import Layout from '../layouts/Layout.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
 import { getPosts, postUrl } from '../lib/blog';
-import { newestFirst } from '../lib/posts';
-const events = [...(await getPosts()), ...(await getCollection('notes'))].sort(newestFirst);
-const months = [...Map.groupBy(events, (entry) => entry.data.date.slice(0, 7))];
+import { postPages } from '../lib/posts';
+
+const [{ posts }] = postPages(await getPosts());
+const months = [...Map.groupBy(posts, (post) => post.data.date.slice(0, 7))];
 const years = Map.groupBy(months, ([month]) => month.slice(0, 4));
 ---
 
-<Layout title="时间线" tocTitle="按月浏览">
+<BaseLayout title="时间线" tocTitle="按月浏览">
   <Fragment slot="tocItems">
     {[...years].map(([year, entries], i) => (
       <details open={i === 0}>
@@ -28,29 +28,34 @@ const years = Map.groupBy(months, ([month]) => month.slice(0, 4));
   </Fragment>
   <div class="page-heading">
     <h1>时间线</h1>
-    <span>文章与近况</span>
+    <span>
+      {posts.length ? `最新发布 ${posts.length} 篇` : '暂无文章'} ·{' '}
+      <a class="accent" href="/archive/">
+        全部文章
+      </a>
+    </span>
   </div>
   {months.map(([month, entries], i) => {
     const year = month.slice(0, 4);
     return (
       <section id={'month-' + month}>
         <h2 id={months[i - 1]?.[0].startsWith(year) ? undefined : 'year-' + year}>
-          {year} 年 {Number(month.slice(-2))} 月<small>{entries.length} 条动态</small>
+          {year} 年 {Number(month.slice(-2))} 月<small>{entries.length} 篇文章</small>
         </h2>
-        {entries.map((entry) => {
-          const post = entry.collection === 'blog' ? entry : undefined;
-          const photo = post?.data.timelinePhoto;
-          const { date, title, summary } = entry.data;
+        {entries.map((post) => {
+          const { date, title, summary, timeline, timelinePhoto, cover } = post.data;
           return (
-            <article class:list={{ regular: post && !photo }}>
+            <article class:list={{ regular: !timelinePhoto }}>
               <time datetime={date}>{date.slice(5).replace('-', '.')}</time>
               <div>
-                <span>{photo ? '摄影' : post ? '文章' : '近况'}</span>
-                <h3>{post ? <a href={postUrl(post)}>{title}</a> : title}</h3>
-                <p>{post?.data.timeline ?? summary}</p>
-                {photo && post?.data.cover && (
+                <span>{timelinePhoto ? '摄影' : '文章'}</span>
+                <h3>
+                  <a href={postUrl(post)}>{title}</a>
+                </h3>
+                <p>{timeline ?? summary}</p>
+                {timelinePhoto && cover && (
                   <a href={postUrl(post)}>
-                    <img src={post.data.cover.src} width="246" height="145" alt={title} loading="lazy" />
+                    <img src={cover.src} width="246" height="145" alt={title} loading="lazy" />
                   </a>
                 )}
               </div>
@@ -60,7 +65,7 @@ const years = Map.groupBy(months, ([month]) => month.slice(0, 4));
       </section>
     );
   })}
-</Layout>
+</BaseLayout>
 <style>
   summary {
     display: flex;

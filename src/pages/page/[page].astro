@@ -1,0 +1,16 @@
+---
+import PostList from '../../components/PostList.astro';
+import { getPosts } from '../../lib/blog';
+import { postPages } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  return postPages(await getPosts())
+    .slice(1)
+    .map((props) => ({
+      params: { page: String(props.page) },
+      props,
+    }));
+}
+---
+
+<PostList {...Astro.props} />

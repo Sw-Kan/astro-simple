@@ -24,14 +24,11 @@ export const siteSchema = z.object({
 
 export const aboutSchema = z.object({ bannerAlt: text });
 
-export const noteSchema = z.object({
-  title: text,
-  date: z.iso.date(),
-  summary: text,
-});
-
-export const postSchema = noteSchema
-  .extend({
+export const postSchema = z
+  .object({
+    title: text,
+    date: z.iso.date(),
+    summary: text,
     updated: z.iso.date().optional(),
     category: label,
     tags: z

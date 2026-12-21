@@ -18,6 +18,17 @@ pnpm build
 
 运行 `pnpm format` 可用 Prettier 统一格式。
 
+## Docker
+
+在项目根目录构建并启动静态站点：
+
+```sh
+docker build -t extraterrestrial-escape .
+docker run --rm -p 8080:80 extraterrestrial-escape
+```
+
+然后打开 `http://localhost:8080`。停止容器后重新执行构建命令，可查看最新修改。
+
 ## 发布前配置
 
 编辑根目录的 `site.config.json` 后重新构建。
@@ -30,7 +41,12 @@ pnpm build
 
 ## 写作
 
-用自己的文章替换 `src/content/blog/` 下的 31 篇演示内容。每篇可使用独立目录，例如 `src/content/blog/first-post/index.md` 对应 `/posts/first-post/`。复制下面的示例即可开始。
+模板包含两篇可直接预览的示例文章。
+
+- [GitHub Markdown 语法测试](src/content/blog/markdown-test/index.md) 对照源码与渲染结果，包含 KaTeX 公式、`:::tip` 等自定义容器和 GitHub 提示框，预览路径为 `/posts/markdown-test/`。
+- [Astro 博客模板使用指南](src/content/blog/template-guide/index.md) 介绍站点配置、写作、时间线、样式和部署，预览路径为 `/posts/template-guide/`。
+
+每篇文章可使用独立目录，例如 `src/content/blog/lake-walk/index.md` 对应 `/posts/lake-walk/`。复制下面的示例即可开始。
 
 ```md
 ---
@@ -49,6 +65,6 @@ summary: "这段文字显示在文章列表和 RSS 中。"
 - `updated` 可填更新日期。日期使用带引号的 YYYY-MM-DD。分类和标签会生成独立页面，名称不能包含连续的点，标签不能重复。
 - `cover` 和 `banner` 可填相对 Markdown 文件的图片路径，例如 `./cover.jpg`。前者用于列表，后者用于文章题图。缺少题图时使用封面。
 - `draft: true` 从公开页面、搜索和 RSS 排除该文章。发布内容需要有正文。二、三级标题会进入文章目录。
-- `timeline` 可单独填写时间线文案。摄影文章加上 `timelinePhoto: true`，时间线就会显示“摄影”和可选的 `cover`，分类名称不限。
-- 独立近况放在 `src/content/notes.json`，使用唯一键和 `title`、`date`、`summary` 三个字段。
+- 时间线自动展示最新发布的 5 篇文章，默认使用文章摘要。数量与首页每页篇数一致，由 `src/lib/posts.ts` 中的 `PAGE_SIZE` 控制。完整历史可在归档查看。
+- `timeline` 可选，用于自定义时间线文案。摄影文章加上 `timelinePhoto: true`，时间线就会显示“摄影”和可选的 `cover`，分类名称不限。
 - 搜索页在浏览器内匹配已发布文章的标题和正文，按 `/` 聚焦搜索框。站点生成后可将 `dist/` 发布到静态托管服务。

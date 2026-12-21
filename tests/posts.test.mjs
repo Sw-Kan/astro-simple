@@ -3,8 +3,9 @@ import { test } from 'node:test';
 import {
   getReadingTime,
   InvalidPostError,
-  newestFirst,
   pageNumbers,
+  pagePath,
+  postPages,
   publishedPosts,
 } from '../src/lib/posts.ts';
 import { uptimeDays } from '../src/lib/uptime.ts';
@@ -21,12 +22,16 @@ test('发布列表跳过草稿，校验正文，按日期倒序和 ID 升序排�
   assert.throws(() => publishedPosts([{ ...post('empty'), body: '  ' }]), InvalidPostError);
 });
 
-test('时间线同日先显示文章再显示近况，同类按 ID 排序', () => {
-  const note = { ...post('a'), collection: 'notes' };
-  const events = [note, post('c'), post('b')].sort(newestFirst);
+test('时间线与首页显示最新发布的五篇文章，草稿和更新日期不影响顺序', () => {
+  const entries = [1, 6, 3, 5, 4, 2].map((n) => post(String(n), `2026-12-0${n}`));
+  entries[0].data.updated = '2026-12-20';
+  const draft = post('draft');
+  draft.data.draft = true;
+  const [{ posts, total }] = postPages(publishedPosts([...entries, draft]));
+  assert.equal(total, 6);
   assert.deepEqual(
-    events.map((e) => e.id),
-    ['b', 'c', 'a'],
+    posts.map((p) => p.id),
+    ['6', '5', '4', '3', '2'],
   );
 });
 
@@ -36,6 +41,19 @@ test('读取阅读统计，缺失时报告对应文章', () => {
   assert.throws(() => getReadingTime(entry), /hello 缺少阅读统计/);
   entry.rendered = { metadata: { frontmatter: { readingTime } } };
   assert.deepEqual(getReadingTime(entry), readingTime);
+});
+
+test('空列表保留首页，分页不重复文章，第一页省略路径', () => {
+  assert.deepEqual(postPages([]), [{ posts: [], page: 1, last: 1, total: 0 }]);
+  const posts = Array.from({ length: 6 }, (_, i) => post(String(i)));
+  const pages = postPages(posts);
+  assert.deepEqual(
+    pages.map(({ page }) => pagePath(page)),
+    [undefined, 'page/2'],
+  );
+  assert.deepEqual(pages[0], { posts: posts.slice(0, 5), page: 1, last: 2, total: 6 });
+  assert.deepEqual(pages[1], { posts: posts.slice(5), page: 2, last: 2, total: 6 });
+  assert.equal(postPages(posts.slice(0, 5)).length, 1);
 });
 
 test('分页显示当前页、首尾页和间隔', () => {

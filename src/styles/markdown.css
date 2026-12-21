@@ -1,0 +1,73 @@
+@import 'katex/dist/katex.min.css';
+
+:is(.prose, .about-content) {
+  .katex-display {
+    overflow-x: auto;
+    padding-block: 0.35em;
+  }
+
+  table {
+    display: block;
+    overflow-x: auto;
+    border-collapse: collapse;
+    margin-block: 1.5em;
+    overflow-wrap: normal;
+  }
+  th,
+  td {
+    border: 1px solid light-dark(#94a3b8, #64748b);
+    padding: 0.6em 1em;
+    vertical-align: middle;
+  }
+  th {
+    background: var(--chip);
+    color: var(--ink);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  tbody tr:nth-child(even) {
+    background: var(--panel);
+  }
+  table [align='left'] {
+    text-align: left;
+  }
+  table [align='center'] {
+    text-align: center;
+  }
+  table [align='right'] {
+    text-align: right;
+  }
+
+  .markdown-alert {
+    --alert: var(--quote);
+    border-left: 4px solid var(--alert);
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--alert) 7%, var(--bg));
+    padding: 0.8em 1.1em;
+    margin-block: 1.25em;
+  }
+  .markdown-alert-tip {
+    --alert: light-dark(#137045, #6ee7b7);
+  }
+  .markdown-alert-important {
+    --alert: light-dark(#7336bf, #c4b5fd);
+  }
+  .markdown-alert-warning {
+    --alert: light-dark(#925400, #facc65);
+  }
+  .markdown-alert-caution,
+  .markdown-alert-danger {
+    --alert: light-dark(#b42332, #fda4af);
+  }
+  .markdown-alert > .markdown-alert-title {
+    font-weight: 700;
+    color: var(--alert);
+    margin: 0 0 0.3em;
+  }
+  .markdown-alert > :nth-child(2) {
+    margin-top: 0;
+  }
+  .markdown-alert > :last-child {
+    margin-bottom: 0;
+  }
+}

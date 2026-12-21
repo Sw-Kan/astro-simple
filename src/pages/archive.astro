@@ -1,7 +1,7 @@
 ---
 import { ChevronRight } from '@lucide/astro';
-import Months from '../components/Months.astro';
-import Layout from '../layouts/Layout.astro';
+import ArchiveMonths from '../components/ArchiveMonths.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
 import { getPosts } from '../lib/blog';
 const posts = await getPosts();
 const years = Array.from(
@@ -24,7 +24,7 @@ const toc = years.flatMap(({ year, count, months }, i) => [
 ]);
 ---
 
-<Layout title="文章归档" tocTitle="按年份浏览" toc={toc}>
+<BaseLayout title="文章归档" tocTitle="按年份浏览" toc={toc}>
   <div class="page-heading">
     <h1>文章归档</h1>
     <span>共 {posts.length} 篇文章</span>
@@ -36,7 +36,7 @@ const toc = years.flatMap(({ year, count, months }, i) => [
           {year}
           <small>{count} 篇</small>
         </h2>
-        <Months months={months.slice(0, 2)} />
+        <ArchiveMonths months={months.slice(0, 2)} />
         {months.length > 2 && (
           <details>
             <summary class="earlier">
@@ -44,7 +44,7 @@ const toc = years.flatMap(({ year, count, months }, i) => [
               <small>{count - months[0][1].length - months[1][1].length} 篇</small>
               <ChevronRight size={19} />
             </summary>
-            <Months months={months.slice(2)} />
+            <ArchiveMonths months={months.slice(2)} />
           </details>
         )}
       </section>
@@ -55,11 +55,11 @@ const toc = years.flatMap(({ year, count, months }, i) => [
           <small>{count} 篇</small>
           <ChevronRight size={19} />
         </summary>
-        <Months months={months} />
+        <ArchiveMonths months={months} />
       </details>
     ),
   )}
-</Layout>
+</BaseLayout>
 <script>
   function openYear() {
     const target = document.getElementById(location.hash.slice(1));

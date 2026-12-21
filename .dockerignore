@@ -1,0 +1,14 @@
+.git
+.agents
+.aws
+.codex
+.vscode
+.astro
+node_modules
+dist
+docs
+ds_review_workspace
+CODE_REVIEW.md
+AGENTS.md
+.env
+.env.*

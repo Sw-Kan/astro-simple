@@ -1,8 +1,9 @@
 ---
 import { getEntry, render } from 'astro:content';
-import Layout from '../layouts/Layout.astro';
-import Links from '../components/Links.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SocialLinks from '../components/SocialLinks.astro';
 import { site } from '../lib/blog';
+import '../styles/markdown.css';
 const about = await getEntry('about', 'index');
 if (!about) throw new Error('缺少关于页面内容，请检查 src/content/about/index.md');
 const { Content, headings } = await render(about);
@@ -16,7 +17,7 @@ const toc = headings
 const { banner, bannerAlt } = about.data;
 ---
 
-<Layout title="关于我" image={banner.src} toc={toc}>
+<BaseLayout title="关于我" image={banner.src} toc={toc}>
   <div class="page-heading">
     <h1>关于我</h1>
     <span>{site.location}</span>
@@ -25,8 +26,8 @@ const { banner, bannerAlt } = about.data;
   <article class="about-content">
     <Content />
   </article>
-  <Links labels />
-</Layout>
+  <SocialLinks labels />
+</BaseLayout>
 <style>
   .about-content {
     font-size: 17px;

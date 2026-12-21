@@ -1,0 +1,20 @@
+---
+import PostList from '../../../components/PostList.astro';
+import { getPosts } from '../../../lib/blog';
+import { pagePath, postPages } from '../../../lib/posts';
+
+export async function getStaticPaths() {
+  const all = await getPosts();
+  const tags = new Set(all.flatMap((post) => post.data.tags));
+  return [...tags].flatMap((tag) => {
+    const posts = all.filter((post) => post.data.tags.includes(tag));
+    const related = [...new Set(posts.flatMap((post) => post.data.tags))].filter((t) => t !== tag);
+    return postPages(posts).map((props) => ({
+      params: { tag, page: pagePath(props.page) },
+      props: { ...props, tag, related },
+    }));
+  });
+}
+---
+
+<PostList {...Astro.props} />

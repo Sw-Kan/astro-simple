@@ -1,9 +1,10 @@
 ---
 import { render } from 'astro:content';
 import { BookOpen, CalendarDays, Clock, Eye } from '@lucide/astro';
-import Layout from '../../layouts/Layout.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
 import { categoryUrl, getPosts, site, tagUrl, type Post } from '../../lib/blog';
 import { getReadingTime } from '../../lib/posts';
+import '../../styles/markdown.css';
 
 interface Props {
   post: Post;
@@ -30,7 +31,14 @@ const toc = headings
 const image = banner ?? cover;
 ---
 
-<Layout title={title} description={summary} image={image?.src} type="article" toc={toc} tocTitle="文章目录">
+<BaseLayout
+  title={title}
+  description={summary}
+  image={image?.src}
+  type="article"
+  toc={toc}
+  tocTitle="文章目录"
+>
   <div class="banner" slot="banner">
     {image && <img src={image.src} alt="" fetchpriority="high" />}
     <div class="shell relative">
@@ -71,7 +79,7 @@ const image = banner ?? cover;
   <article class="prose max-w-none">
     <Content />
   </article>
-</Layout>
+</BaseLayout>
 <style>
   .banner {
     position: relative;
@@ -120,8 +128,6 @@ const image = banner ?? cover;
     --tw-prose-bullets: var(--accent);
     --tw-prose-counters: var(--muted);
     --tw-prose-hr: var(--line);
-    --tw-prose-th-borders: var(--line);
-    --tw-prose-td-borders: var(--line);
   }
   .prose :global(h2) {
     font-size: 24px;
@@ -185,9 +191,5 @@ const image = banner ?? cover;
     .banner > div {
       padding-right: calc(228px + var(--gutter));
     }
-  }
-  .prose :global(table) {
-    display: block;
-    overflow: auto;
   }
 </style>

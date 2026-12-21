@@ -1,0 +1,17 @@
+---
+import PostList from '../../../components/PostList.astro';
+import { getPosts } from '../../../lib/blog';
+import { pagePath, postPages } from '../../../lib/posts';
+
+export async function getStaticPaths() {
+  const groups = Map.groupBy(await getPosts(), (post) => post.data.category);
+  return [...groups].flatMap(([category, posts]) =>
+    postPages(posts).map((props) => ({
+      params: { category, page: pagePath(props.page) },
+      props: { ...props, category },
+    })),
+  );
+}
+---
+
+<PostList {...Astro.props} />
