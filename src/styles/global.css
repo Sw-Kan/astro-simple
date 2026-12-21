@@ -49,12 +49,17 @@ aside h2 svg { width:19px; height:19px; color:var(--accent); }
 footer { border-top:1px solid var(--line); text-align:center; padding:28px 0 38px; }
 @media(min-width:1121px) {
   .columns, .banner > .shell { width:calc(var(--shell-width) + 10px); }
-  .right:has(.toc) { align-self:start; }
   .columns main { border-inline:1px solid var(--line); }
+  .columns:has(.toc) {
+    grid-template-rows:auto auto auto 1fr;
+    > main { grid-row:1/-1; grid-column:2; }
+    > aside { grid-row:1/4; display:grid; grid-template-rows:subgrid; }
+  }
+  .toc { grid-row:span 2; border-bottom:0; }
+  .toc + .info { border-top:1px solid var(--line); padding-top:29px; }
 }
-@media(min-width:1121px) and (min-height:560px) {
-  .right:has(.toc) { position:sticky; top:14px; }
-  .toc-list { max-height:min(45dvh, 100dvh - 400px); }
+@media(min-width:1121px) and (min-height:800px) {
+  .columns:has(.toc) > aside { position:sticky; top:14px; }
 }
 @media(max-width:1120px) {
   .columns { grid-template-columns:minmax(0,1fr) 228px; grid-template-rows:auto 1fr; row-gap:36px; }

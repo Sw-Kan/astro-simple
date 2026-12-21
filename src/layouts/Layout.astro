@@ -66,7 +66,12 @@ const posts = await getPosts();
       function updateToc() {
         if (!list || !links.length) return;
         const atEnd = scrollY > 0 && scrollY + innerHeight >= document.documentElement.scrollHeight - 1;
-        const index = atEnd ? links.length - 1 : Math.max(0, targets.findLastIndex(el => el && el.getBoundingClientRect().top <= 80));
+        const hashIndex = links.findIndex(link => link.hash === location.hash);
+        const hashTop = targets[hashIndex]?.getBoundingClientRect().top;
+        const atAnchor = hashIndex >= 0 && hashTop !== undefined &&
+          (hashTop >= -10 && hashTop <= 80 || atEnd && hashTop >= 0 && hashTop <= innerHeight);
+        const index = atAnchor ? hashIndex : atEnd ? links.length - 1 :
+          Math.max(0, targets.findLastIndex(el => el && el.getBoundingClientRect().top <= 80));
         if (current === index) return;
         links[current]?.removeAttribute('aria-current');
         current = index;
@@ -82,6 +87,7 @@ const posts = await getPosts();
       if (links.length) {
         updateToc();
         window.addEventListener('scroll', updateToc, { passive: true });
+        window.addEventListener('hashchange', updateToc);
       }
     </script>
   </body>
