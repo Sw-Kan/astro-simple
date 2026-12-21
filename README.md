@@ -19,7 +19,7 @@ pnpm build
 编辑根目录的 `site.config.json` 后重新构建。
 
 - `url` 填实际站点根地址，RSS 会用它生成文章和图片的绝对链接。模板默认部署在域名根目录。
-- `title`、`author`、`bio`、`location` 和 `since` 控制站点标题、资料和建站日期。头像在 `src/assets/avatar.jpg`，自我介绍在 `src/pages/about.astro`。
+- `title`、`author`、`bio`、`location` 和 `since` 控制站点标题、资料和建站日期。头像在 `src/assets/avatar.jpg`，About 页正文和横幅图片说明在 `src/content/about/index.md`。
 - `links` 中的 QQ、Bilibili 和 GitHub 使用 HTTPS 链接，邮箱使用 `mailto:`。默认值指向服务首页和示例邮箱，设为 `""` 隐藏对应入口。
 - `busuanzi` 默认为 `true`，浏览器会请求不蒜子脚本以显示全站独立访客数和文章浏览量。服务不可用时显示横线。设为 `false` 会移除脚本和这两项统计。
 
