@@ -2,6 +2,7 @@
 title: "用内容集合管理照片"
 date: "2026-09-08"
 category: "摄影手记"
+timelinePhoto: true
 tags: ["Astro", "摄影"]
 summary: "拍完照片回家后，我只想把它们放进同一个目录。这里记录了如何把拍摄日期、地点和图片说明放进文章里。"
 ---

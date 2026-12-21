@@ -3,15 +3,19 @@ import { getCollection } from 'astro:content';
 import { ChevronRight } from '@lucide/astro';
 import Layout from '../layouts/Layout.astro';
 import { getPosts, postUrl } from '../lib/blog';
-const events = [...await getPosts(), ...await getCollection('notes')].sort((a,b) => b.data.date.localeCompare(a.data.date));
-const months = [...Map.groupBy(events, entry => entry.data.date.slice(0,7))];
-const years = Map.groupBy(months, ([month]) => month.slice(0,4));
+import { newestFirst } from '../lib/posts';
+const events = [...(await getPosts()), ...(await getCollection('notes'))].sort(newestFirst);
+const months = [...Map.groupBy(events, (entry) => entry.data.date.slice(0, 7))];
+const years = Map.groupBy(months, ([month]) => month.slice(0, 4));
 ---
+
 <Layout title="时间线" tocTitle="按月浏览">
   <Fragment slot="tocItems">
     {[...years].map(([year, entries], i) => (
       <details open={i === 0}>
-        <summary>{year} 年 <ChevronRight size={16} /></summary>
+        <summary>
+          {year} 年 <ChevronRight size={16} />
+        </summary>
         <div class="months">
           {entries.map(([month]) => (
             <a href={'#month-' + month} aria-label={year + ' 年 ' + Number(month.slice(-2)) + ' 月'}>
@@ -22,58 +26,163 @@ const years = Map.groupBy(months, ([month]) => month.slice(0,4));
       </details>
     ))}
   </Fragment>
-  <div class="page-heading"><h1>时间线</h1><span>文章与近况</span></div>
-  {months.map(([month, entries],i) => {
-    const year = month.slice(0,4);
-    return <section id={'month-' + month}>
-      <h2 id={months[i-1]?.[0].startsWith(year) ? undefined : 'year-' + year}>
-        {year} 年 {Number(month.slice(-2))} 月
-        {i > 0 && <small>{entries.length} 条动态</small>}
-      </h2>
-      {entries.map(entry => {
-        const post = entry.collection === 'blog' ? entry : undefined;
-        const photo = post?.data.category === '摄影手记';
-        const { date, title, summary } = entry.data;
-        return <article class:list={{ regular:post && !photo }}>
-          <time datetime={date}>{date.slice(5).replace('-', '.')}</time>
-          <div>
-            <span>{photo ? '摄影' : post ? '文章' : '近况'}</span>
-            <h3>{post ? <a href={postUrl(post)}>{title}</a> : title}</h3>
-            <p>{post?.data.timeline ?? summary}</p>
-            {photo && post?.data.cover && <a href={postUrl(post)}><img src={post.data.cover.src} width="246" height="145" alt={title} loading="lazy" /></a>}
-          </div>
-        </article>;
-      })}
-    </section>;
+  <div class="page-heading">
+    <h1>时间线</h1>
+    <span>文章与近况</span>
+  </div>
+  {months.map(([month, entries], i) => {
+    const year = month.slice(0, 4);
+    return (
+      <section id={'month-' + month}>
+        <h2 id={months[i - 1]?.[0].startsWith(year) ? undefined : 'year-' + year}>
+          {year} 年 {Number(month.slice(-2))} 月<small>{entries.length} 条动态</small>
+        </h2>
+        {entries.map((entry) => {
+          const post = entry.collection === 'blog' ? entry : undefined;
+          const photo = post?.data.timelinePhoto;
+          const { date, title, summary } = entry.data;
+          return (
+            <article class:list={{ regular: post && !photo }}>
+              <time datetime={date}>{date.slice(5).replace('-', '.')}</time>
+              <div>
+                <span>{photo ? '摄影' : post ? '文章' : '近况'}</span>
+                <h3>{post ? <a href={postUrl(post)}>{title}</a> : title}</h3>
+                <p>{post?.data.timeline ?? summary}</p>
+                {photo && post?.data.cover && (
+                  <a href={postUrl(post)}>
+                    <img src={post.data.cover.src} width="246" height="145" alt={title} loading="lazy" />
+                  </a>
+                )}
+              </div>
+            </article>
+          );
+        })}
+      </section>
+    );
   })}
 </Layout>
 <style>
-  summary { display:flex; align-items:center; justify-content:space-between; min-height:28px; font-weight:500; }
-  summary::-webkit-details-marker { display:none; }
-  details[open] summary :global(svg) { transform:rotate(90deg); }
-  details:has([aria-current]) { border-color:var(--accent); }
-  details:has([aria-current]) summary { color:var(--accent); }
-  .months { display:grid; grid-template-columns:repeat(3,1fr); gap:4px; margin-top:8px; }
-  .months a { padding:5px 0; border-radius:6px; text-align:center; }
-  .months a:hover,.months a[aria-current] { background:var(--tint); }
-  section { padding:25px 0 32px; border-bottom:1px solid var(--line); }
-  h2,h3 { font-weight:600; color:var(--ink); }
-  h2 { display:flex; align-items:center; justify-content:space-between; margin-bottom:28px; font-size:20px; }
-  small,time,span { font-size:14px; color:var(--muted); font-weight:500; }
-  article { display:flex; gap:26px; }
-  time { width:54px; flex-shrink:0; padding-top:2px; }
-  article > div { position:relative; flex:1; min-width:0; padding-left:26px; }
-  article:not(:last-child) > div { padding-bottom:26px; }
-  article:not(:last-child) > div::after { content:''; position:absolute; left:0; top:19px; bottom:-4px; width:2px; background:var(--line); }
-  article > div::before { content:''; position:absolute; top:7px; left:-4px; width:10px; height:10px; border-radius:50%; background:#94a3b8; }
-  .regular > div::before { background:var(--accent); }
-  .regular span { color:var(--accent); }
-  h3 { font-size:19px; margin:6px 0 8px; }
-  p { font-size:15px; line-height:27px; }
-  img { margin-top:12px; border-radius:10px; }
-  @media(max-width:600px) {
-    article { gap:10px; }
-    article > div { padding-left:16px; }
-    time { width:44px; }
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 28px;
+    font-weight: 500;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  details[open] summary :global(svg) {
+    transform: rotate(90deg);
+  }
+  details:has([aria-current]) {
+    border-color: var(--accent);
+  }
+  details:has([aria-current]) summary {
+    color: var(--accent);
+  }
+  .months {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    margin-top: 8px;
+  }
+  .months a {
+    padding: 5px 0;
+    border-radius: 6px;
+    text-align: center;
+  }
+  .months a:hover,
+  .months a[aria-current] {
+    background: var(--tint);
+  }
+  section {
+    padding: 25px 0 32px;
+    border-bottom: 1px solid var(--line);
+  }
+  h2,
+  h3 {
+    font-weight: 600;
+    color: var(--ink);
+  }
+  h2 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+    font-size: 20px;
+  }
+  small,
+  time,
+  span {
+    font-size: 14px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  article {
+    display: flex;
+    gap: 26px;
+  }
+  time {
+    width: 54px;
+    flex-shrink: 0;
+    padding-top: 2px;
+  }
+  article > div {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    padding-left: 26px;
+  }
+  article:not(:last-child) > div {
+    padding-bottom: 26px;
+  }
+  article:not(:last-child) > div::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 19px;
+    bottom: -4px;
+    width: 2px;
+    background: var(--line);
+  }
+  article > div::before {
+    content: '';
+    position: absolute;
+    top: 7px;
+    left: -4px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #94a3b8;
+  }
+  .regular > div::before {
+    background: var(--accent);
+  }
+  .regular span {
+    color: var(--accent);
+  }
+  h3 {
+    font-size: 19px;
+    margin: 6px 0 8px;
+  }
+  p {
+    font-size: 15px;
+    line-height: 27px;
+  }
+  img {
+    margin-top: 12px;
+    border-radius: 10px;
+  }
+  @media (max-width: 600px) {
+    article {
+      gap: 10px;
+    }
+    article > div {
+      padding-left: 16px;
+    }
+    time {
+      width: 44px;
+    }
   }
 </style>

@@ -2,6 +2,7 @@
 title: "桥下的蓝调时刻"
 date: "2026-02-18"
 category: "摄影手记"
+timelinePhoto: true
 tags: ["摄影"]
 summary: "天黑前，江面只蓝了几分钟。"
 ---

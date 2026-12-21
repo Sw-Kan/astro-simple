@@ -1,0 +1,9 @@
+.astro/
+.agents/
+.aws/
+.codex/
+dist/
+pnpm-lock.yaml
+AGENTS.md
+CODE_REVIEW.md
+ds_review_workspace/

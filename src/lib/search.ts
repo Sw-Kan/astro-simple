@@ -15,5 +15,5 @@ export function search(entries: SearchEntry[], query: string, latest = false) {
     const snippet = (start > paragraph ? '… ' : '') + body.slice(start, start + 105).split('\n')[0];
     return [{ index, inTitle, snippet }];
   });
-  return latest ? matches : matches.sort((a,b) => Number(b.inTitle) - Number(a.inTitle));
+  return latest ? matches : matches.sort((a, b) => Number(b.inTitle) - Number(a.inTitle));
 }

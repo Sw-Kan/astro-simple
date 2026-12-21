@@ -2,6 +2,7 @@
 title: "一卷胶片里的夏天"
 date: "2025-09-09"
 category: "摄影手记"
+timelinePhoto: true
 tags: ["摄影", "生活"]
 summary: "冲洗出来才发现，几乎每张都有树荫。"
 ---

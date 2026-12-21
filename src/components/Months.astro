@@ -1,25 +1,56 @@
 ---
 import { categoryUrl, postUrl, type Post } from '../lib/blog';
-interface Props { months: [string, Post[]][] }
+interface Props {
+  months: [string, Post[]][];
+}
 const { months } = Astro.props;
 ---
+
 {months.map(([month, posts]) => (
   <section id={'month-' + month}>
     <h3>{Number(month.slice(-2))} 月</h3>
-    {posts.map(post => (
+    {posts.map((post) => (
       <div>
         <time datetime={post.data.date}>{post.data.date.slice(5)}</time>
-        <a class="title" href={postUrl(post)}>{post.data.title}</a>
+        <a class="title" href={postUrl(post)}>
+          {post.data.title}
+        </a>
         <a href={categoryUrl(post.data.category)}>{post.data.category}</a>
       </div>
     ))}
   </section>
 ))}
 <style>
-  section { padding-bottom:24px; }
-  h3 { color:var(--accent); margin-bottom:16px; font-size:17px; font-weight:600; }
-  div { display:flex; gap:12px; align-items:center; min-height:50px; padding-block:9px; border-bottom:1px solid var(--chip); font-size:14px; color:var(--muted); }
-  time { flex:0 0 clamp(42px,6vw,66px); font-weight:500; }
-  .title { flex:1; color:var(--ink); font-size:17px; font-weight:500; }
-  .title:hover { color:var(--accent); }
+  section {
+    padding-bottom: 24px;
+  }
+  h3 {
+    color: var(--accent);
+    margin-bottom: 16px;
+    font-size: 17px;
+    font-weight: 600;
+  }
+  div {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    min-height: 50px;
+    padding-block: 9px;
+    border-bottom: 1px solid var(--chip);
+    font-size: 14px;
+    color: var(--muted);
+  }
+  time {
+    flex: 0 0 clamp(42px, 6vw, 66px);
+    font-weight: 500;
+  }
+  .title {
+    flex: 1;
+    color: var(--ink);
+    font-size: 17px;
+    font-weight: 500;
+  }
+  .title:hover {
+    color: var(--accent);
+  }
 </style>

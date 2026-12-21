@@ -1,7 +1,9 @@
 import { z } from 'astro/zod';
 
 const text = z.string().trim().min(1);
-const label = text.regex(/^[\p{L}\p{N}][\p{L}\p{N} ._+-]*$/u, '分类和标签必须能用作路径名');
+const label = text
+  .regex(/^[\p{L}\p{N}][\p{L}\p{N} ._+-]*$/u, '分类和标签必须能用作路径名')
+  .refine((name) => !name.includes('..'), '分类和标签不能包含连续的点');
 const link = z.httpUrl().or(z.literal(''));
 
 export const siteSchema = z.object({
@@ -20,18 +22,27 @@ export const siteSchema = z.object({
   }),
 });
 
+export const aboutSchema = z.object({ bannerAlt: text });
+
 export const noteSchema = z.object({
   title: text,
   date: z.iso.date(),
   summary: text,
 });
 
-export const postSchema = noteSchema.extend({
-  updated: z.iso.date().optional(),
-  category: label,
-  tags: z.array(label).min(1).refine(tags => new Set(tags).size === tags.length, '文章标签重复'),
-  timeline: text.optional(),
-  draft: z.boolean().default(false),
-}).refine(data => !data.updated || data.updated >= data.date, {
-  path: ['updated'], message: '更新日期不能早于发布日期',
-});
+export const postSchema = noteSchema
+  .extend({
+    updated: z.iso.date().optional(),
+    category: label,
+    tags: z
+      .array(label)
+      .min(1)
+      .refine((tags) => new Set(tags).size === tags.length, '文章标签重复'),
+    timeline: text.optional(),
+    timelinePhoto: z.boolean().default(false),
+    draft: z.boolean().default(false),
+  })
+  .refine((data) => !data.updated || data.updated >= data.date, {
+    path: ['updated'],
+    message: '更新日期不能早于发布日期',
+  });

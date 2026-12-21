@@ -2,6 +2,7 @@
 title: "雨停以后的车站"
 date: "2026-08-06"
 category: "摄影手记"
+timelinePhoto: true
 tags: ["摄影"]
 summary: "等车时拍下了倒影中的另一座站台。"
 ---
