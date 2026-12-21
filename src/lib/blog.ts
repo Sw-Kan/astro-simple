@@ -29,4 +29,4 @@ export function reading(post: Post) {
 export const postUrl = (post: Post) => `/posts/${post.id}/`;
 export const categoryUrl = (name: string) => `/categories/${encodeURIComponent(name)}/`;
 export const tagUrl = (name: string) => `/tags/${encodeURIComponent(name)}/`;
-export const pageSize = 4;
+export const pageSize = 5;
