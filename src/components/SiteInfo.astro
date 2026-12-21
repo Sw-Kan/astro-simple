@@ -1,0 +1,30 @@
+---
+import { Activity, BookOpen, FileText, RefreshCw, Timer, Users } from '@lucide/astro';
+import { reading, site, type Post } from '../lib/blog';
+interface Props { posts: Post[] }
+const { posts } = Astro.props;
+const words = posts.reduce((sum, post) => sum + reading(post).words, 0);
+const updated = posts.map(({ data }) => data.updated ?? data.date).sort().at(-1);
+---
+<section class="info">
+  <h2><Activity />网站信息</h2>
+  <dl class="grid gap-[22px] text-sm">
+    <div><dt><FileText />文章总数</dt><dd>{posts.length} 篇</dd></div>
+    {site.busuanzi && <div><dt><Users />访客数</dt><dd id="busuanzi_value_site_uv">—</dd></div>}
+    <div><dt><Timer />运行时间</dt><dd id="uptime" data-since={site.since}>—</dd></div>
+    <div><dt><BookOpen />总字数</dt><dd>{words.toLocaleString('zh-CN')} 字</dd></div>
+    <div><dt><RefreshCw />最后更新</dt><dd>{updated ?? '—'}</dd></div>
+  </dl>
+</section>
+<script>
+  const uptime = document.querySelector<HTMLElement>('#uptime')!;
+  const days = Math.floor((Date.now() - Date.parse(uptime.dataset.since!)) / 86400000);
+  uptime.textContent = Math.max(0, days + 1) + ' 天';
+</script>
+<style>
+  .info { padding-top:28px; }
+  dl { margin-top:28px; }
+  dl div,dt { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  dt :global(svg) { width:16px; height:16px; color:var(--muted); }
+  dd { color:var(--ink); font-weight:500; }
+</style>

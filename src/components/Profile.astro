@@ -1,0 +1,42 @@
+---
+import { FolderOpen, MapPin, Tags } from '@lucide/astro';
+import avatar from '../assets/avatar.jpg';
+import { categoryUrl, site, tagUrl, type Post } from '../lib/blog';
+
+interface Props { posts: Post[]; category?: string; tag?: string }
+const { posts, category, tag } = Astro.props;
+const categories = Map.groupBy(posts, post => post.data.category);
+const tags = new Set(posts.flatMap(post => post.data.tags));
+---
+<div class="profile text-center text-sm">
+  <a href="/about/" class="inline-flex flex-col items-center gap-3 text-[22px] font-bold leading-[31px]">
+    <img src={avatar.src} width="88" height="88" alt="" class="rounded-full" />{site.author}
+  </a>
+  <p class="mt-2">{site.bio}</p>
+  <p class="muted mt-2.5 flex items-center justify-center gap-1.5 text-[13px]"><MapPin size={15} />{site.location}</p>
+</div>
+<section>
+  <h2><FolderOpen />分类</h2>
+  {[...categories].sort((a,b) => b[1].length - a[1].length).map(([name, entries]) => (
+    <a class="category" href={categoryUrl(name)} aria-current={category === name ? 'true' : undefined}>
+      {name}<span class="text-sm">{entries.length}</span>
+    </a>
+  ))}
+</section>
+<section>
+  <h2><Tags />标签</h2>
+  <div class="flex flex-wrap gap-x-2 gap-y-2.5">
+    {[...tags].map(name => <a class="tag" href={tagUrl(name)} aria-current={tag === name ? 'true' : undefined}>{name}</a>)}
+  </div>
+</section>
+<style>
+  .profile { padding-bottom:36px; }
+  .profile a { color:var(--ink); }
+  section { padding:29px 0 18px; border-top:1px solid var(--line); }
+  .category { display:flex; justify-content:space-between; align-items:center; margin:0 -7px 4px; padding:0 10px 0 8px; font-size:15px; border-radius:7px; min-height:36px; }
+  .category span { color:var(--muted); }
+  .category:hover,.category[aria-current] { background:var(--tint); }
+  .category:is(:hover,[aria-current]) span { color:inherit; }
+  .tag { background:var(--chip); padding:5px 12px; border-radius:6px; font-size:13px; line-height:20px; font-weight:500; }
+  .tag[aria-current],.tag:hover { color:var(--bg); background:var(--accent); }
+</style>

@@ -1,0 +1,71 @@
+---
+import { render } from 'astro:content';
+import { BookOpen, CalendarDays, Clock, Eye } from '@lucide/astro';
+import Layout from '../../layouts/Layout.astro';
+import { categoryUrl, getPosts, reading, site, tagUrl, type Post } from '../../lib/blog';
+
+interface Props { post: Post }
+export async function getStaticPaths() {
+  return (await getPosts()).map(post => ({ params: { id: post.id }, props: { post } }));
+}
+const { post } = Astro.props;
+const { title, category, tags, updated, date, banner, cover, summary } = post.data;
+const { words, minutes } = reading(post);
+const { Content, headings } = await render(post);
+let section = 0;
+let subsection = 0;
+const toc = headings.filter(h => h.depth === 2 || h.depth === 3).map(({depth, slug, text}) => {
+  if (depth === 2) { section++; subsection = 0; }
+  const number = depth === 2 ? String(section).padStart(2, '0') : `${section}.${++subsection}`;
+  return { label: number + '　' + text, href: '#' + slug, nested: depth === 3 };
+});
+const image = banner ?? cover;
+---
+<Layout title={title} description={summary} toc={toc} tocTitle="文章目录">
+  <div class="banner" slot="banner">
+    {image && <img src={image.src} alt="" fetchpriority="high" />}
+    <div class="relative mx-auto max-w-[696px]">
+      <div class="flex flex-wrap gap-4 text-blue-100">
+        <a href={categoryUrl(category)}>{category}</a> /
+        <a href={tagUrl(tags[0])}>{tags[0]}</a>
+      </div>
+      <h1 class="mt-3 mb-6 text-3xl leading-snug font-bold sm:text-[40px]">{title}</h1>
+      <div class="flex flex-wrap gap-x-6 gap-y-3">
+        <span><CalendarDays size={18} />更新于 {updated ?? date}</span>
+        <span><BookOpen size={18} />{words.toLocaleString('zh-CN')} 字</span>
+        <span><Clock size={18} />阅读约 {Math.ceil(minutes)} 分钟</span>
+        {site.busuanzi && <span><Eye size={18} /><span><b id="busuanzi_value_page_pv" class="font-medium">—</b> 次浏览</span></span>}
+      </div>
+    </div>
+  </div>
+  <article class="prose max-w-none"><Content /></article>
+</Layout>
+<style>
+  .banner { position:relative; display:grid; align-items:end; background:#1c3557; color:white; padding:36px 18px; min-height:clamp(220px,29vh,310px); font-size:15px; font-weight:500; }
+  .banner img,.banner::after { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .banner::after { content:''; background:rgb(12 29 55 / 46%); }
+  .banner > div { z-index:1; width:100%; }
+  .banner span { display:inline-flex; align-items:center; gap:8px; }
+  .banner a:hover { color:white; text-decoration:underline; }
+  .prose {
+    font-size:17px; line-height:1.94; color:var(--text);
+    --tw-prose-headings:var(--ink); --tw-prose-bold:var(--ink); --tw-prose-links:var(--accent);
+    --tw-prose-code:var(--ink); --tw-prose-bullets:var(--accent); --tw-prose-counters:var(--muted);
+    --tw-prose-hr:var(--line); --tw-prose-th-borders:var(--line); --tw-prose-td-borders:var(--line);
+  }
+  .prose :global(h2) { font-size:24px; line-height:34px; margin:34px 0 16px; }
+  .prose :global(h2:first-child) { margin-top:0; }
+  .prose :global(h2::before) { content:'#'; margin-right:14px; color:var(--accent); }
+  .prose :global(h3) { font-size:19px; margin:24px 0 12px; }
+  .prose :global(p) { margin:12px 0 22px; }
+  .prose :global(blockquote) { background:var(--tint); color:var(--quote); padding:16px 20px; margin:0; border-left:4px solid var(--accent); font-style:normal; quotes:none; }
+  .prose :global(blockquote p) { margin:0; }
+  .prose :global(pre) { margin-top:0; padding:12px 20px; font:15px/24px monospace; }
+  .prose :global(.tree-title) { padding:10px 18px; color:var(--muted); background:var(--panel); border-bottom:1px solid var(--line); font-size:14px; line-height:21px; }
+  .prose :global(.tree-title + pre) { background:var(--panel)!important; color:var(--text)!important; border-radius:0; }
+  .prose :global(.tree-title + pre .line:first-child) { color:var(--accent); }
+  @media(min-width:801px) and (max-width:1120px) {
+    .banner > div { max-width:none; width:94vw; padding-right:250px; }
+  }
+  .prose :global(table) { display:block; overflow:auto; }
+</style>

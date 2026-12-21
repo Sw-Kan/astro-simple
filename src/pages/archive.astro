@@ -1,0 +1,57 @@
+---
+import { ChevronRight } from '@lucide/astro';
+import Months from '../components/Months.astro';
+import Layout from '../layouts/Layout.astro';
+import { getPosts } from '../lib/blog';
+const posts = await getPosts();
+const years = Array.from(Map.groupBy(posts, p => p.data.date.slice(0,4)), ([year, entries]) => ({
+  year, count: entries.length,
+  months: [...Map.groupBy(entries, p => p.data.date.slice(0,7))],
+}));
+const toc = years.flatMap(({year, count, months}, i) => [
+  { label: `${year} 年　${count} 篇`, href: '#year-' + year },
+  ...(i ? [] : months.slice(0,2).map(([month]) => ({
+    label: Number(month.slice(-2)) + ' 月', href: '#month-' + month, nested:true,
+  }))),
+]);
+---
+<Layout title="文章归档" tocTitle="按年份浏览" toc={toc}>
+  <div class="page-heading"><h1>文章归档</h1><span>共 {posts.length} 篇文章</span></div>
+  {years.map(({ year, count, months }, i) => i === 0 ?
+    <section id={'year-' + year}>
+      <h2>{year}<small>{count} 篇</small></h2>
+      <Months months={months.slice(0,2)} />
+      {months.length > 2 && <details>
+        <summary class="earlier">
+          {Number(months[2][0].slice(-2))} 月及更早
+          <small>{count - months[0][1].length - months[1][1].length} 篇</small>
+          <ChevronRight size={19} />
+        </summary>
+        <Months months={months.slice(2)} />
+      </details>}
+    </section> :
+    <details id={'year-' + year}>
+      <summary>{year}<small>{count} 篇</small><ChevronRight size={19} /></summary>
+      <Months months={months} />
+    </details>
+  )}
+</Layout>
+<script>
+  function openYear() {
+    const target = document.getElementById(location.hash.slice(1));
+    if (target instanceof HTMLDetailsElement) target.open = true;
+  }
+  openYear();
+  window.addEventListener('hashchange', openYear);
+</script>
+<style>
+  h2, summary { display:flex; align-items:center; gap:22px; color:var(--ink); font-weight:600; font-size:22px; }
+  h2 { font-size:25px; font-weight:700; margin:28px 0 24px; }
+  details { border-top:1px solid var(--line); }
+  summary { min-height:82px; list-style:none; }
+  summary::-webkit-details-marker { display:none; }
+  summary.earlier { font-size:17px; }
+  summary :global(svg) { margin-left:auto; color:var(--muted); }
+  details[open] summary :global(svg) { transform:rotate(90deg); }
+  small { font-size:14px; color:var(--muted); font-weight:400; }
+</style>

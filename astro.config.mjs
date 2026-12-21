@@ -1,5 +1,17 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import { unified } from '@astrojs/markdown-remark';
+import tailwindcss from '@tailwindcss/vite';
+import config from './site.config.json' with { type: 'json' };
 
-// https://astro.build/config
-export default defineConfig({});
+export default defineConfig({
+  site: config.url,
+  markdown: {
+    processor: unified({
+      remarkPlugins: ['remark-reading-time', () => (_, file) => {
+        if (file.data.astro?.frontmatter) file.data.astro.frontmatter.readingTime = file.data.readingTime;
+      }],
+    }),
+  },
+  vite: { plugins: [tailwindcss()] },
+});

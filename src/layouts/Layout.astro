@@ -1,23 +1,88 @@
-<!doctype html>
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro Basics</title>
-	</head>
-	<body>
-		<slot />
-	</body>
-</html>
+---
+import { ListTree } from '@lucide/astro';
+import Header from '../components/Header.astro';
+import Profile from '../components/Profile.astro';
+import SiteInfo from '../components/SiteInfo.astro';
+import Links from '../components/Links.astro';
+import { getPosts, site } from '../lib/blog';
+import '../styles/global.css';
 
-<style>
-	html,
-	body {
-		margin: 0;
-		width: 100%;
-		height: 100%;
-	}
-</style>
+interface Props {
+  title: string;
+  description?: string;
+  category?: string;
+  tag?: string;
+  tocTitle?: string;
+  toc?: { label: string; href: string; nested?: boolean }[];
+}
+const { title, description = site.bio, category, tag, tocTitle = '本页目录', toc = [] } = Astro.props;
+const posts = await getPosts();
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title={site.title} href="/rss.xml" />
+    <title>{title} · {site.title}</title>
+    <script is:inline>
+      let dark = matchMedia('(prefers-color-scheme: dark)').matches;
+      try { dark = (localStorage.getItem('theme') ?? (dark ? 'dark' : 'light')) === 'dark'; } catch {}
+      document.documentElement.classList.toggle('dark', dark);
+    </script>
+  </head>
+  <body>
+    <a href="#main" class="sr-only focus:not-sr-only">跳到正文</a>
+    <Header />
+    <slot name="banner" />
+    <div class="shell columns">
+      <aside class="left"><Profile posts={posts} category={category} tag={tag} /></aside>
+      <main id="main"><slot /></main>
+      <aside class="right">
+        {(toc.length > 0 || Astro.slots.has('tocItems')) && (
+          <nav class="toc" aria-label={tocTitle}>
+            <h2><ListTree />{tocTitle}</h2>
+            <div class="toc-list">
+              {toc.map(({ label, href, nested }) => <a class:list={{ nested }} href={href}>{label}</a>)}
+              <slot name="tocItems" />
+            </div>
+          </nav>
+        )}
+        <SiteInfo posts={posts} />
+      </aside>
+    </div>
+    <footer class="shell">
+      <Links />
+      <p class="muted mt-5 text-[13px]">© {new Date().getFullYear()} {site.author}　·　Powered by <a href="https://astro.build/">Astro</a></p>
+    </footer>
+    {site.busuanzi && <script is:inline async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>}
+    <script>
+      const list = document.querySelector<HTMLElement>('.toc-list');
+      const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc-list a[href^="#"]')];
+      const targets = links.map(a => document.getElementById(decodeURIComponent(a.hash.slice(1))));
+      let current = -1;
+      function updateToc() {
+        if (!list || !links.length) return;
+        const atEnd = scrollY > 0 && scrollY + innerHeight >= document.documentElement.scrollHeight - 1;
+        const index = atEnd ? links.length - 1 : Math.max(0, targets.findLastIndex(el => el && el.getBoundingClientRect().top <= 80));
+        if (current === index) return;
+        links[current]?.removeAttribute('aria-current');
+        current = index;
+        const link = links[current];
+        link.setAttribute('aria-current', 'location');
+        const year = link.closest('details');
+        const active = year && !year.open ? year.querySelector('summary')! : link;
+        const bounds = list.getBoundingClientRect();
+        const item = active.getBoundingClientRect();
+        if (item.top < bounds.top) list.scrollTop += item.top - bounds.top;
+        else if (item.bottom > bounds.bottom) list.scrollTop += item.bottom - bounds.bottom;
+      }
+      if (links.length) {
+        updateToc();
+        window.addEventListener('scroll', updateToc, { passive: true });
+      }
+    </script>
+  </body>
+</html>

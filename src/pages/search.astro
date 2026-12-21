@@ -1,0 +1,121 @@
+---
+import { Search, X } from '@lucide/astro';
+import Layout from '../layouts/Layout.astro';
+import { categoryUrl, getPosts, postUrl } from '../lib/blog';
+const posts = await getPosts();
+---
+<Layout title="搜索结果" tocTitle="匹配位置">
+  <div class="page-heading"><h1>搜索结果</h1><span aria-live="polite" id="count"></span></div>
+  <form role="search" action="/search/">
+    <Search size={20} />
+    <input type="search" name="q" aria-label="搜索文章" placeholder="搜索文章" autocomplete="off" />
+    <button type="button" id="clear" aria-label="清空搜索"><X size={19} /></button>
+  </form>
+  <div class="options">
+    <button data-order="relevance" aria-pressed="true">相关度</button>
+    <button data-order="latest" aria-pressed="false">最新发布</button>
+  </div>
+  <Fragment slot="tocItems">
+    {['全部匹配','标题匹配','仅正文匹配'].map((label,i) => (
+      <button data-position={i} aria-pressed={i === 0 ? 'true' : 'false'}>{label}　<span>0</span></button>
+    ))}
+  </Fragment>
+  <noscript>请启用 JavaScript 进行搜索。</noscript>
+  <p id="status" class="muted mt-6"></p>
+  <div id="results">
+    {posts.map(post => (
+      <article hidden data-body={post.body?.replace(/<!--[\s\S]*?-->|<[^>]+>|!\[[^\]]*\]\([^)]*\)|^#+ /gm, '')}>
+        <h2><a href={postUrl(post)}>{post.data.title}</a></h2>
+        <div class="muted my-2.5 text-sm">
+          <time datetime={post.data.date}>{post.data.date}</time>　·　
+          <a href={categoryUrl(post.data.category)}>{post.data.category}</a>
+        </div>
+        <p class="line-clamp-2 max-w-[38em] text-[15px] leading-[26px]"></p>
+      </article>
+    ))}
+  </div>
+</Layout>
+<script>
+  import { search } from '../lib/search';
+  const input = document.querySelector<HTMLInputElement>('main input')!;
+  const results = document.querySelector('#results')!;
+  const articles = [...results.querySelectorAll('article')];
+  const entries = articles.map(article => ({
+    title: article.querySelector('h2')!.textContent!,
+    body: article.dataset.body!.trim(),
+  }));
+  const filters = [...document.querySelectorAll<HTMLButtonElement>('[data-position]')];
+  const orders = [...document.querySelectorAll<HTMLButtonElement>('[data-order]')];
+  const sidebar = document.querySelector('.right')!;
+  const positions = sidebar.querySelector('.toc')!;
+  const narrow = matchMedia('(max-width:800px)');
+  function placeFilters() {
+    if (narrow.matches) document.querySelector('.options')!.after(positions);
+    else sidebar.prepend(positions);
+  }
+  placeFilters();
+  narrow.addEventListener('change', placeFilters);
+
+  const url = new URL(location.href);
+  input.value = url.searchParams.get('q') ?? '';
+  let filter = 0;
+  let latest = false;
+
+  function update() {
+    const query = input.value.trim();
+    if (query) url.searchParams.set('q',query);
+    else url.searchParams.delete('q');
+    if (location.href !== url.href) {
+      try { history.replaceState(null, '', url); } catch { /* 浏览器可限制短时间内的地址更新。 */ }
+    }
+    const matches = search(entries, query, latest);
+    const titles = matches.filter(m => m.inTitle).length;
+    const counts = [matches.length, titles, matches.length - titles];
+    filters.forEach((button,i) => {
+      button.querySelector('span')!.textContent = String(counts[i]);
+      button.setAttribute('aria-pressed', String(filter === i));
+    });
+    orders.forEach(button => button.setAttribute('aria-pressed', String(latest === (button.dataset.order === 'latest'))));
+    document.querySelector('#count')!.textContent = '共 ' + counts[filter] + ' 条结果';
+    document.querySelector('#status')!.textContent = !query ? '请输入关键词' : counts[filter] ? '' : '没有匹配的文章，试试其他关键词。';
+    results.replaceChildren();
+    for (const { index, inTitle, snippet } of matches) {
+      if ((filter === 1 && !inTitle) || (filter === 2 && inTitle)) continue;
+      const article = articles[index];
+      article.hidden = false;
+      article.querySelector('p')!.textContent = snippet;
+      results.append(article);
+    }
+  }
+  input.addEventListener('input', () => { filter = 0; update(); });
+  input.form!.addEventListener('submit', event => { event.preventDefault(); update(); });
+  document.querySelector('#clear')!.addEventListener('click', () => {
+    input.value = '';
+    filter = 0;
+    update();
+    input.focus();
+  });
+  orders.forEach(button => button.addEventListener('click', () => { latest = button.dataset.order === 'latest'; update(); }));
+  filters.forEach((button,i) => button.addEventListener('click', () => { filter = i; update(); }));
+  update();
+  if (!input.value) input.focus();
+</script>
+<style>
+  form { display:flex; align-items:center; gap:14px; margin:24px 0 19px; height:52px; background:var(--panel); padding:0 18px; border:1px solid var(--line); border-radius:9px; color:var(--muted); }
+  form:focus-within { border-color:var(--accent); }
+  input { min-width:0; flex:1; outline:0; color:var(--ink); font-size:17px; }
+  input::-webkit-search-cancel-button { display:none; }
+  .options { display:flex; gap:10px; padding-bottom:17px; border-bottom:1px solid var(--line); }
+  .options button { font-size:14px; font-weight:600; padding:6px 16px; border-radius:7px; }
+  .options button[aria-pressed=true] { color:var(--accent); background:var(--tint); }
+  #status:empty { display:none; }
+  article { min-height:162px; padding:19px 0; border-bottom:1px solid var(--line); }
+  h2 { font-size:20px; line-height:28px; font-weight:600; color:var(--ink); }
+  @media(max-width:800px) {
+    .options { border:0; padding-bottom:8px; }
+    .options + :global(.toc) { padding:0 0 12px; border-bottom:1px solid var(--line); }
+    .options + :global(.toc h2) { display:none; }
+    .options + :global(.toc .toc-list) { display:flex; flex-wrap:wrap; gap:4px; margin:0; border:0; }
+    [data-position] { border:0; padding:5px 6px; font-size:13px; }
+  }
+</style>

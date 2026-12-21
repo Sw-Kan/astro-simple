@@ -1,0 +1,34 @@
+---
+import { Mail, Rss } from '@lucide/astro';
+import { site } from '../lib/blog';
+interface Props { labels?: boolean }
+const { labels } = Astro.props;
+const { qq, mail, bilibili, github } = site.links;
+const size = labels ? 18 : 22;
+---
+<div class:list={['links', { labels }]}>
+  {!labels && qq && <a href={qq} aria-label="QQ">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M4.8 11C4 1 16-2 19 7L19.5 11C21.5 14 22.5 19 19.8 18L18 16.7 17 18.7C24 22.7 14 23.7 12 21.7C8 23.7 0 21.7 7 18.7L5.8 16.6C2 21 1 17 4.8 11Z"/>
+      <g fill="var(--bg)"><path d="M7 13Q12 15 17 13Q17 20 12 20T7 13"/><circle cx="10" cy="7" r="1"/><circle cx="14" cy="7" r="1"/><ellipse cx="12" cy="10" rx="3.5" ry="1"/></g>
+    </svg>
+  </a>}
+  {mail && <a href={mail} aria-label="邮件"><Mail size={size} />{labels && '邮件'}</a>}
+  {!labels && bilibili && <a href={bilibili} aria-label="Bilibili">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+      <rect x="2" y="6" width="20" height="15" rx="4"/><path d="M6 2l4 4m8-4-4 4m-6 6v3m8-3v3"/>
+    </svg>
+  </a>}
+  {github && <a href={github} aria-label="GitHub">
+    <svg width={size} height={size} viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+      <path d="M13.75 20.17V16.5q.2-1.8-.92-3.21c2.75 0 5.5-1.83 5.5-5.04q.1-1.73-.91-3.21a7 7 0 0 0 0-3.21q-.92 0-2.75 1.38a20 20 0 0 0-7.34 0Q5.5 1.83 4.58 1.83a7 7 0 0 0 0 3.21q-1 1.42-.91 3.21c0 3.21 2.75 5.04 5.5 5.04q-1.1 1.41-.92 3.21v3.67m0-3.67c-4.13 1.83-4.58-1.83-6.42-1.83"/>
+    </svg>{labels && 'GitHub'}
+  </a>}
+  <a href="/rss.xml" aria-label="RSS 订阅"><Rss size={size} />{labels && 'RSS 订阅'}</a>
+</div>
+<style>
+  .links { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:32px; }
+  .labels { justify-content:start; color:var(--accent); font-size:15px; font-weight:500; }
+  a { display:inline-flex; align-items:center; gap:9px; }
+  a:hover { color:var(--accent); text-decoration:underline; }
+</style>

@@ -1,0 +1,29 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Links from '../components/Links.astro';
+import wide from '../assets/wide.jpg';
+import { site } from '../lib/blog';
+const headings = [`你好，我是 ${site.author}`, '写在这里', '最近在做', '找到我'];
+---
+<Layout title="关于我" toc={headings.map((label,i) => ({ label, href:'#about-' + i }))}>
+  <div class="page-heading"><h1>关于我</h1><span>{site.location}</span></div>
+  <img src={wide.src} alt="东湖" width="696" height="195" class="mt-[27px] w-full rounded-[10px]" />
+  <h2 id="about-0">{headings[0]}</h2>
+  <p>在武汉读大学，喜欢写代码，也喜欢带着相机沿江散步。这是我放笔记、照片和一些零碎想法的地方。</p>
+  <h2 id="about-1">{headings[1]}</h2>
+  <p>有时是一篇解决问题的记录，有时只是下课路上拍到的晚霞。比起记住结论，我更想留下当时为什么会这样做。</p>
+  <h2 id="about-2">{headings[2]}</h2>
+  <ul class="ml-6 list-disc leading-9 marker:text-[var(--accent)]">
+    <li>用 Astro 和 TypeScript 搭这个博客</li>
+    <li>整理东湖一年四季的照片</li>
+  </ul>
+  <h2 id="about-3">{headings[3]}</h2>
+  <p class="mb-4">欢迎来聊前端、摄影，或者推荐一条武汉适合骑车的路线。</p>
+  <Links labels />
+</Layout>
+<style>
+  h2 { margin:28px 0 14px; font-weight:600; font-size:20px; line-height:1.4; color:var(--ink); }
+  #about-0 { font-size:24px; font-weight:700; }
+  #about-3 { border-top:1px solid var(--line); padding-top:24px; }
+  p { max-width:37em; line-height:1.9; }
+</style>
