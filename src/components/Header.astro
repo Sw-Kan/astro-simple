@@ -9,7 +9,7 @@ const path = Astro.url.pathname.replace(/\/?$/, '/');
 <header>
   <div class="shell top">
     <a href="/" class="flex items-center gap-2.5 text-[21px] font-bold">
-      <img src="/favicon.svg" width="36" height="36" alt="" />
+      <img src={site.logo} width="36" height="36" alt="" class="size-9 shrink-0 object-contain" />
       {site.title}
     </a>
     <nav class="flex h-full items-stretch justify-between" aria-label="主导航">

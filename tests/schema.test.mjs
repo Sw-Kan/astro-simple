@@ -10,6 +10,22 @@ test('配置允许隐藏社交链接，拒绝脚本地址', () => {
   assert.equal(siteSchema.safeParse(withQQ('javascript:void(0)')).success, false);
 });
 
+test('站点 Logo 和标签页图标可独立配置，旧配置保留默认值', () => {
+  const defaults = siteSchema.parse({ ...config, logo: undefined, favicon: undefined });
+  assert.equal(defaults.logo, '/favicon.svg');
+  assert.equal(defaults.favicon, '/favicon.svg');
+
+  const logo = '/images/logo.svg';
+  const favicon = 'https://example.com/favicon.ico';
+  const custom = siteSchema.parse({ ...config, logo, favicon });
+  assert.equal(custom.logo, logo);
+  assert.equal(custom.favicon, favicon);
+  for (const url of ['javascript:void(0)', '//example.com/logo.svg', '/\\example.com/logo.svg', '']) {
+    assert.equal(siteSchema.safeParse({ ...config, logo: url }).success, false);
+    assert.equal(siteSchema.safeParse({ ...config, favicon: url }).success, false);
+  }
+});
+
 test('拒绝无效的日期、路径与重复标签', () => {
   const post = { title: '标题', date: '2026-12-21', category: '前端开发', summary: '摘要', tags: ['Astro'] };
   assert.equal(postSchema.parse(post).draft, false);

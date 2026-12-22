@@ -41,6 +41,8 @@ pnpm astro dev stop
 {
   "url": "https://example.com",
   "title": "湖边笔记",
+  "logo": "/favicon.svg",
+  "favicon": "/favicon.svg",
   "author": "小林",
   "bio": "写代码，也记下沿途看见的风景。",
   "location": "武汉",
@@ -56,7 +58,7 @@ pnpm astro dev stop
 ```
 
 - `url` 填站点根地址。文章的规范链接、分享图片、RSS 和站点地图都依赖它。模板默认部署在域名根目录。
-- `title` 是站名。`author`、`bio` 和 `location` 会显示在个人资料区，这几个字段都要填写。
+- `title` 是导航栏站名，也用于浏览器标签页标题（`页面标题 · 站名`）。`author`、`bio` 和 `location` 会显示在个人资料区，这几个字段都要填写。
 - `since` 是建站日期，按访客本地日历计算运行天数，建站当天为第 1 天。
 - `links` 的四个键都要保留。网页链接建议使用 HTTPS，邮箱地址以 `mailto:` 开头。某一项填 `""` 就能隐藏对应入口。
 - `busuanzi` 控制第三方访问统计。设为 `true` 时，浏览器会向不蒜子请求统计脚本，显示全站访客数和单篇文章浏览量。设为 `false` 时，这两项和脚本一起移除。
@@ -65,7 +67,7 @@ pnpm astro dev stop
 
 ### 头像、图标和关于页
 
-直接替换 `src/assets/avatar.jpg` 可以更新头像，它也用作没有题图时的默认分享图片。浏览器标签页和导航栏共用 `public/favicon.svg`。
+直接替换 `src/assets/avatar.jpg` 可以更新头像，它也用作没有题图时的默认分享图片。导航栏 Logo（`logo`）和浏览器标签页图标（`favicon`）可分别配置，默认都使用 `/favicon.svg`。例如，把 Logo 放在 `public/logo.svg` 后，将 `logo` 设为 `/logo.svg`；也可以填写完整的 HTTP(S) 图片地址。
 
 [关于我](/about/) 的内容在 `src/content/about/index.md`。保留文件名和开头的两个字段，把后面的正文换成自己的介绍。
 

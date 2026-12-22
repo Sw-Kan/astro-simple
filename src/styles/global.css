@@ -83,7 +83,8 @@ aside {
 .right {
   padding-left: 32px;
 }
-aside h2 {
+aside h2,
+.toc h2 {
   display: flex;
   gap: 10px;
   align-items: center;
@@ -93,7 +94,8 @@ aside h2 {
   color: var(--ink);
   margin-bottom: 24px;
 }
-aside h2 svg {
+aside h2 svg,
+.toc h2 svg {
   width: 19px;
   height: 19px;
   color: var(--accent);
@@ -101,6 +103,9 @@ aside h2 svg {
 .toc {
   padding-bottom: 26px;
   border-bottom: 1px solid var(--line);
+}
+.toc-inline {
+  display: none;
 }
 .toc-list {
   display: grid;
@@ -256,5 +261,14 @@ footer {
   }
   .right .info {
     padding: 0;
+  }
+  .toc-article-sidebar {
+    display: none;
+  }
+  .toc-inline {
+    display: block;
+    margin-bottom: 28px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--line);
   }
 }

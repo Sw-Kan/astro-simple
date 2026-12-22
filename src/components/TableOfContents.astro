@@ -1,0 +1,25 @@
+---
+import { ListTree } from '@lucide/astro';
+
+interface Props {
+  title: string;
+  entries: { label: string; href: string; nested?: boolean }[];
+  class?: string;
+}
+const { title, entries, class: className } = Astro.props;
+---
+
+<nav class:list={['toc', className]} aria-label={title}>
+  <h2>
+    <ListTree />
+    {title}
+  </h2>
+  <div class="toc-list">
+    {entries.map(({ label, href, nested }) => (
+      <a class:list={{ nested }} href={href}>
+        {label}
+      </a>
+    ))}
+    <slot />
+  </div>
+</nav>

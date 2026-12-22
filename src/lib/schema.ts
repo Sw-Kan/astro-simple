@@ -5,10 +5,13 @@ const label = text
   .regex(/^[\p{L}\p{N}][\p{L}\p{N} ._+-]*$/u, '分类和标签必须能用作路径名')
   .refine((name) => !name.includes('..'), '分类和标签不能包含连续的点');
 const link = z.httpUrl().or(z.literal(''));
+const imageUrl = text.regex(/^\/(?!\/)[^\s\\]+$/, '图标必须使用站点根路径或 HTTP(S) URL').or(z.httpUrl());
 
 export const siteSchema = z.object({
   url: z.httpUrl(),
   title: text,
+  logo: imageUrl.default('/favicon.svg'),
+  favicon: imageUrl.default('/favicon.svg'),
   author: text,
   bio: text,
   location: text,
